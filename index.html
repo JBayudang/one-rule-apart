@@ -48,7 +48,14 @@
           <button id="next" class="step" aria-label="Next move">→</button>
           <output id="progress" for="timeline"></output>
         </div>
-        <div class="verdict" aria-live="polite" aria-atomic="true"><h3 id="moment" tabindex="-1"></h3><p id="description"></p></div>
+        <div class="verdict" aria-live="polite" aria-atomic="true">
+          <h3 id="moment" tabindex="-1"></h3>
+          <p id="description"></p>
+          <section id="split-evidence" aria-labelledby="cause-title" hidden>
+            <h4 id="cause-title"></h4>
+            <ol id="clause-checks" aria-label="Each rule tested alone on these moves"></ol>
+          </section>
+        </div>
       </section>
     </div>
   </main>

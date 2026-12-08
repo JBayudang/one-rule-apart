@@ -1,4 +1,6 @@
 import { findShortestReplay } from '../game/findShortestReplay'
+import { explainSplit, type ClauseEvidence } from '../game/explainSplit'
+import { describeRule } from '../game/customRules'
 import { choiceFromId, type RuleChoice } from '../game/houseRules'
 import { squareNames } from '../game/ticTacToe'
 import { describeBoard, renderBoard } from './board'
@@ -7,6 +9,38 @@ export function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id)
   if (!node) throw new Error('Missing element ' + id)
   return node as T
+}
+
+function evidenceText(check: ClauseEvidence): string {
+  if (check.move === 0) return check.result === 'draw' ? 'Alone, this rule gives a draw before move 1.' : 'Alone, this rule allows X to open.'
+  switch (check.result) {
+    case 'blocked': return 'Alone, this rule blocks move ' + check.move + '.'
+    case 'playing': return 'Alone, this rule allows play to continue after move ' + check.move + '.'
+    case 'draw': return 'Alone, this rule gives a draw on move ' + check.move + '.'
+    default: return 'Alone, this rule gives ' + check.result + ' the win on move ' + check.move + '.'
+  }
+}
+
+function renderEvidence(explanation: ReturnType<typeof explainSplit>) {
+  const section = element('split-evidence')
+  section.hidden = !explanation
+  if (!explanation) return
+
+  const titles = {
+    first: 'Rule 1 explains this result',
+    second: 'Rule 2 explains this result',
+    either: 'Either rule alone produces this result',
+    joint: 'Both rules are needed for this result',
+  }
+  element('cause-title').textContent = titles[explanation.cause]
+  const checks = explanation.evidence.map(check => {
+    const item = document.createElement('li')
+    const finding = document.createElement('strong')
+    finding.textContent = evidenceText(check)
+    item.append(document.createTextNode(describeRule(check.rule)), finding)
+    return item
+  })
+  element('clause-checks').replaceChildren(...checks)
 }
 
 export function createReplay() {
@@ -57,6 +91,7 @@ export function createReplay() {
       else description = action + '. Both boards agree.'
     }
     element('description').textContent = description
+    renderEvidence(move === end ? explainSplit(rule.rules, frames) : undefined)
     manualLink.hidden = true
     element('share-message').textContent = ''
   }

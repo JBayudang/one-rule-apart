@@ -1,6 +1,6 @@
 {
   "name": "one-rule-apart",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Find the shortest tic-tac-toe replay that changes under a house rule.",
   "license": "MIT",

@@ -33,7 +33,12 @@ export const presetRules: Record<RuleId, CustomRule> = {
 }
 
 export type SingleRuleset = RuleId | CustomRule
-export type Ruleset = 'standard' | SingleRuleset | { kind: 'pair'; parts: readonly CustomRule[] }
+export type Ruleset = 'standard' | SingleRuleset | {
+  kind: 'pair'
+  // Keep the confirmed clauses even when their effective line conditions merge.
+  clauses: readonly [CustomRule, CustomRule]
+  parts: readonly CustomRule[]
+}
 export interface RuleChoice {
   id: string
   meaning: string
@@ -80,7 +85,7 @@ export function pairChoice(first: RuleChoice, second: RuleChoice): RuleChoice | 
   if (parts.length === 2 && a.kind !== 'placement' && b.kind !== 'placement' && a.payoff !== b.payoff) {
     meaning += '\nIf the same move awards wins to opposing players, the game is drawn.'
   }
-  return { id: ['v2', first.id, second.id].join('~'), meaning, rules: { kind: 'pair', parts } }
+  return { id: ['v2', first.id, second.id].join('~'), meaning, rules: { kind: 'pair', clauses: [a, b], parts } }
 }
 
 export function choiceFromId(key: string | null): RuleChoice | undefined {

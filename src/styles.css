@@ -79,6 +79,11 @@ textarea, #share-url { width: 100%; resize: vertical; background: var(--paper); 
 #progress { white-space: nowrap; }
 .verdict { border-left: 3px solid var(--green); padding: 3px 0 3px 14px; }
 .verdict h3 { font-size: 16px; }
+#split-evidence { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+#cause-title { margin: 0; font-size: 15px; }
+#clause-checks { margin: 6px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.45; }
+#clause-checks li + li { margin-top: 6px; }
+#clause-checks strong { display: block; font-weight: 600; }
 .verdict p { margin-top: 4px; line-height: 1.5; font-size: 14px; }
 @media (max-width: 740px) {
   .workspace { grid-template-columns: minmax(0,1fr); }

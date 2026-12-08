@@ -35,6 +35,8 @@ A small supervised text classifier runs locally. It scores example phrases using
 
 Both placement restrictions apply to each attempted move. A direction restriction also applies to a companion line-scoring rule. Two scoring conditions can end the same game. If both trigger on one move and award victory to different players, the confirmation explains that this produces a draw. The interpreter asks for a rephrase when the same scoring condition explicitly requires opposite results.
 
+At the first difference, the replay shows what each confirmed rule would do on its own. It tries the same moves from the opening and checks whether each rule produces the displayed result on the same move. For “O must open in a corner and two in a row wins,” only the opening rule blocks O’s edge move. If either rule can cause the result independently, or the result requires both, the replay shows both individual outcomes.
+
 A pair can already differ on the empty board if X has no legal opening. The replay distinguishes that immediate draw from two rules that agree with standard play in every reachable position.
 
 ## Run locally
