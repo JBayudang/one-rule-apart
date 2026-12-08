@@ -1,0 +1,23 @@
+{
+  "name": "one-rule-apart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Find the shortest tic-tac-toe replay that changes under a house rule.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
+  }
+}

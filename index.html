@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <meta name="description" content="See the shortest tic-tac-toe game where a house rule changes the result.">
+  <title>One Rule Apart · Tic-tac-toe</title>
+</head>
+<body>
+  <header class="mast"><div class="mast-inner"><span class="brand"><span class="logo" aria-hidden="true">×○</span> One Rule Apart</span><span class="game-name">Tic-tac-toe</span></div></header>
+  <main>
+    <div class="intro"><h1>One rule apart<span>.</span></h1><p>Change a tic-tac-toe rule. Watch the shortest game where it makes a difference.</p></div>
+    <div class="workspace">
+      <aside class="rule-panel" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">House rule</h2>
+        <div id="presets" class="presets" aria-label="House rules"></div>
+        <details id="custom"><summary>Type a house rule</summary>
+          <form id="rule-form">
+            <label for="rule-text">Your wording</label>
+            <textarea id="rule-text" rows="3" maxlength="200" placeholder="e.g. Diagonals don't count."></textarea>
+            <button class="secondary" type="submit">Interpret rule</button>
+          </form>
+          <p id="meaning" role="status"></p>
+          <button id="confirm" class="primary" hidden>Use this rule</button>
+        </details>
+      </aside>
+      <section class="replay" aria-labelledby="replay-title">
+        <div class="replay-heading"><h2 id="replay-title">Shortest replay</h2><button id="share" class="secondary">Copy link</button></div>
+        <div id="share-message" role="status"></div>
+        <input id="share-url" aria-label="Replay link to copy" readonly hidden>
+        <div class="boards">
+          <section class="board-card standard" aria-labelledby="standard-title">
+            <h3 id="standard-title">Standard rules</h3><div id="standard-board" class="board" role="img"></div>
+            <p id="standard-status" class="board-status"></p>
+          </section>
+          <section class="board-card house" aria-labelledby="house-title">
+            <h3 id="house-title">House rules</h3><div id="house-board" class="board" role="img"></div>
+            <p id="house-status" class="board-status"></p>
+          </section>
+        </div>
+        <div class="transport">
+          <button id="play" class="primary">Replay</button>
+          <button id="prev" class="step" aria-label="Previous move">←</button>
+          <input type="range" id="timeline" min="0" value="0" step="1" aria-label="Replay move">
+          <button id="next" class="step" aria-label="Next move">→</button>
+          <output id="progress" for="timeline"></output>
+        </div>
+        <div class="verdict" aria-live="polite" aria-atomic="true"><h3 id="moment"></h3><p id="description"></p></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
