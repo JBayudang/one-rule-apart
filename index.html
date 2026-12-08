@@ -15,10 +15,11 @@
       <aside class="rule-panel" aria-labelledby="rules-heading">
         <h2 id="rules-heading">House rule</h2>
         <div id="presets" class="presets" aria-label="House rules"></div>
-        <details id="custom"><summary>Type a house rule</summary>
+        <details id="custom"><summary>Interpret a house rule with AI</summary>
+          <p class="rule-hint">Describe one placement rule or winning condition. Try “O must open in a corner” or “Two in a row wins.”</p>
           <form id="rule-form">
             <label for="rule-text">Your wording</label>
-            <textarea id="rule-text" rows="3" maxlength="200" placeholder="e.g. Diagonals don't count."></textarea>
+            <textarea id="rule-text" rows="3" maxlength="200" placeholder="e.g. Claim all four corners to win." required></textarea>
             <button class="secondary" type="submit">Interpret rule</button>
           </form>
           <p id="meaning" role="status"></p>
@@ -27,6 +28,7 @@
       </aside>
       <section class="replay" aria-labelledby="replay-title">
         <div class="replay-heading"><h2 id="replay-title">Shortest replay</h2><button id="share" class="secondary">Copy link</button></div>
+        <p id="active-rule" class="active-rule" hidden></p>
         <div id="share-message" role="status"></div>
         <input id="share-url" aria-label="Replay link to copy" readonly hidden>
         <div class="boards">
@@ -46,7 +48,7 @@
           <button id="next" class="step" aria-label="Next move">→</button>
           <output id="progress" for="timeline"></output>
         </div>
-        <div class="verdict" aria-live="polite" aria-atomic="true"><h3 id="moment"></h3><p id="description"></p></div>
+        <div class="verdict" aria-live="polite" aria-atomic="true"><h3 id="moment" tabindex="-1"></h3><p id="description"></p></div>
       </section>
     </div>
   </main>

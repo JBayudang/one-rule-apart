@@ -4,11 +4,8 @@ export type Player = 'X' | 'O'
 export type Board = readonly (Player | null)[]
 export type Outcome = 'playing' | 'draw' | Player
 
-export const squareNames = [
-  'top left', 'top middle', 'top right',
-  'middle left', 'center', 'middle right',
-  'bottom left', 'bottom middle', 'bottom right',
-] as const
+export { squareNames } from './customRules'
+import { positions, type CustomRule } from './customRules'
 
 const straightLines = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -28,16 +25,56 @@ export function nextPlayer(board: Board): Player {
   return board.filter(Boolean).length % 2 === 0 ? 'X' : 'O'
 }
 
+// Direction bits in the shared format are horizontal=1, vertical=2, diagonal=4.
+const lineSets = new Map<string, readonly (readonly number[])[]>()
+function customLines(rule: Extract<CustomRule, {kind: 'line'}>) {
+  const key = rule.length + '/' + rule.directions
+  let lines = lineSets.get(key)
+  if (!lines) {
+    lines = allLines.filter((_, i) => rule.directions & (i < 3 ? 1 : i < 6 ? 2 : 4))
+      .flatMap<readonly number[]>(line => rule.length === 3 ? [line] : [line.slice(0, 2), line.slice(1)])
+    lineSets.set(key, lines)
+  }
+  return lines
+}
+
+function collection(board: Board, rule: Extract<CustomRule, {kind: 'collect'}>): number[] | undefined {
+  const cells = positions(rule.mask)
+  const owned = cells.filter(i => board[i] && (rule.actor === 'both' || board[i] === rule.actor))
+  if (rule.count === 'one') return owned.length ? [owned[0]!] : undefined
+  return owned.length === cells.length && owned.every(i => board[i] === board[owned[0]!]) ? owned : undefined
+}
+
 export function completedLine(board: Board, rules: Ruleset): readonly number[] | undefined {
-  const lines = rules === 'no-diagonals' ? straightLines : allLines
-  return lines.find(([a, b, c]) => board[a] && board[a] === board[b] && board[a] === board[c])
+  if (typeof rules === 'object' && rules.kind === 'collect') {
+    const claimed = collection(board, rules)
+    if (claimed) return claimed
+  }
+  const lines = typeof rules === 'object' && rules.kind === 'line' ? customLines(rules)
+    : rules === 'no-diagonals' ? straightLines : allLines
+  return lines.find(line => board[line[0]!] && line.every(i => board[i] === board[line[0]!]))
+}
+
+function allowedSquare(board: Board, square: number, rules: Ruleset, player: Player): boolean {
+  if (rules === 'no-center-first') return square !== 4 || board.includes(player)
+  if (typeof rules !== 'object' || rules.kind !== 'placement') return true
+  if (rules.actor !== 'both' && rules.actor !== player) return true
+  if (rules.turn && rules.turn !== board.filter(cell => cell === player).length + 1) return true
+  const selected = Boolean(rules.mask & (1 << square))
+  return rules.mode === 'require' ? selected : !selected
 }
 
 export function outcome(board: Board, rules: Ruleset): Outcome {
   const line = completedLine(board, rules)
   if (line) {
     const owner = board[line[0]!]!
-    return rules === 'three-loses' ? otherPlayer(owner) : owner
+    const lose = rules === 'three-loses' || (typeof rules === 'object' && rules.kind !== 'placement'
+      && rules.payoff === 'lose' && (rules.kind === 'line' || Boolean(collection(board, rules))))
+    return lose ? otherPlayer(owner) : owner
+  }
+  if (typeof rules === 'object' && rules.kind === 'placement') {
+    const player = nextPlayer(board)
+    if (!board.some((cell, i) => !cell && allowedSquare(board, i, rules, player))) return 'draw'
   }
   return board.includes(null) ? 'playing' : 'draw'
 }
@@ -46,6 +83,6 @@ export function outcome(board: Board, rules: Ruleset): Outcome {
 export function place(board: Board, square: number, rules: Ruleset): Board | null {
   if (board[square] !== null || outcome(board, rules) !== 'playing') return null
   const player = nextPlayer(board)
-  if (rules === 'no-center-first' && square === 4 && !board.includes(player)) return null
+  if (!allowedSquare(board, square, rules, player)) return null
   return board.map((cell, index) => index === square ? player : cell)
 }

@@ -1,6 +1,6 @@
 import './styles.css'
-import { houseRules, type HouseRule } from './game/houseRules'
-import { interpretRule } from './language/interpretRule'
+import { houseRules, type RuleChoice } from './game/houseRules'
+import { interpretAiRule } from './language/aiRule'
 import { createReplay, element } from './ui/replay'
 
 const replay = createReplay()
@@ -8,7 +8,7 @@ const presets = element('presets')
 const input = element<HTMLTextAreaElement>('rule-text')
 const confirm = element<HTMLButtonElement>('confirm')
 const meaning = element('meaning')
-let pending: HouseRule | undefined
+let pending: RuleChoice | undefined
 
 function clearInterpretation() {
   pending = undefined
@@ -16,7 +16,7 @@ function clearInterpretation() {
   meaning.textContent = ''
 }
 
-function select(rule: HouseRule) {
+function select(rule: RuleChoice) {
   replay.select(rule)
   for (const button of presets.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.rule === rule.id))
@@ -34,20 +34,20 @@ for (const rule of houseRules) {
   const summary = document.createElement('span')
   summary.textContent = rule.meaning
   button.append(title, summary)
-  button.onclick = () => select(rule)
+  button.onclick = () => select({ ...rule, rules: rule.id })
   presets.append(button)
 }
 
 input.oninput = clearInterpretation
 element('rule-form').onsubmit = event => {
   event.preventDefault()
-  pending = interpretRule(input.value)
-  meaning.textContent = pending ? pending.meaning : 'Try a preset name or a phrase such as “Three in a row loses.”'
+  pending = interpretAiRule(input.value)
+  meaning.textContent = pending ? pending.meaning : 'I couldn’t interpret that rule. Try one change, such as “X cannot use the center” or “Only diagonals count.”'
   confirm.hidden = !pending
 }
 confirm.onclick = () => {
   if (!pending) return
   const rule = pending
   select(rule)
-  presets.querySelector<HTMLButtonElement>('[data-rule="' + rule.id + '"]')?.focus()
+  element('moment').focus()
 }

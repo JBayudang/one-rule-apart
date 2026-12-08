@@ -1,3 +1,5 @@
+import { decodeRule, describeRule, ruleKey, type CustomRule } from './customRules'
+
 export const houseRules = [
   {
     id: 'no-diagonals',
@@ -24,7 +26,23 @@ export const houseRules = [
 
 export type HouseRule = (typeof houseRules)[number]
 export type RuleId = HouseRule['id']
-export type Ruleset = 'standard' | RuleId
+export type Ruleset = 'standard' | RuleId | CustomRule
+export interface RuleChoice {
+  id: string
+  meaning: string
+  rules: Ruleset
+}
+
+export function customChoice(rule: CustomRule): RuleChoice {
+  return { id: ruleKey(rule), meaning: describeRule(rule), rules: rule }
+}
+
+export function choiceFromId(key: string | null): RuleChoice | undefined {
+  const preset = ruleFromId(key)
+  if (preset) return { ...preset, rules: preset.id }
+  const custom = key && decodeRule(key)
+  if (custom) return customChoice(custom)
+}
 
 export function ruleFromId(id: string | null): HouseRule | undefined {
   return houseRules.find(rule => rule.id === id)

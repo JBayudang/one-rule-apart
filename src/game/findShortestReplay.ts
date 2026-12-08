@@ -1,4 +1,4 @@
-import type { RuleId } from './houseRules'
+import type { Ruleset } from './houseRules'
 import { emptyBoard, nextPlayer, outcome, place, type Board, type Player } from './ticTacToe'
 
 export interface Frame {
@@ -9,7 +9,7 @@ export interface Frame {
   blocked: boolean
 }
 
-export function findShortestReplay(rule: RuleId): Frame[] {
+export function findShortestReplay(rule: Ruleset): Frame[] {
   const initial = emptyBoard()
   const start: Frame = { standard: initial, house: initial, square: null, player: null, blocked: false }
   const queue: Frame[][] = [[start]]
@@ -34,5 +34,6 @@ export function findShortestReplay(rule: RuleId): Frame[] {
       }
     }
   }
-  throw new Error('These rules agree on every reachable move.')
+  // A one-frame result represents an exhaustive search with no disagreement.
+  return [start]
 }

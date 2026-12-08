@@ -44,6 +44,9 @@ h2 { font-size: 20px; letter-spacing: -.04em; }
 details { border-block: 1px solid var(--border); margin-top: 18px; padding: 15px 2px; }
 summary { font-weight: 600; font-size: 14px; }
 form { display: grid; gap: 8px; margin-top: 14px; }
+.rule-hint, .active-rule { font-size: 14px; line-height: 1.5; }
+.rule-hint { margin-top: 12px; }
+.active-rule { padding: 10px 14px; margin-bottom: 12px; background: #faf0e4; border-radius: 5px; }
 label, #meaning, #share-message { font-size: 14px; line-height: 1.5; }
 textarea, #share-url { width: 100%; resize: vertical; background: var(--paper); padding: 10px; border: 1px solid #8a958c; border-radius: 5px; }
 #meaning:not(:empty), #confirm { margin-top: 10px; }

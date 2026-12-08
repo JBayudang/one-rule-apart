@@ -1,5 +1,5 @@
 import { findShortestReplay } from '../game/findShortestReplay'
-import { ruleFromId, houseRules, type HouseRule } from '../game/houseRules'
+import { choiceFromId, type RuleChoice } from '../game/houseRules'
 import { squareNames } from '../game/ticTacToe'
 import { describeBoard, renderBoard } from './board'
 
@@ -11,8 +11,8 @@ export function element<T extends HTMLElement = HTMLElement>(id: string): T {
 
 export function createReplay() {
   const query = new URLSearchParams(location.search)
-  let rule = ruleFromId(query.get('rule')) ?? houseRules[0]
-  let frames = findShortestReplay(rule.id)
+  let rule = choiceFromId(query.get('rule')) ?? choiceFromId('no-diagonals')!
+  let frames = findShortestReplay(rule.rules)
   let end = frames.length - 1
   const requested = query.get('move')
   let move = requested && /^\d+$/.test(requested) ? Math.min(Number(requested), end) : end
@@ -29,9 +29,12 @@ export function createReplay() {
   function render() {
     const frame = frames[move]!
     const standardStatus = describeBoard(frame.standard, 'standard')
-    const houseStatus = frame.blocked ? 'Move blocked' : describeBoard(frame.house, rule.id)
+    const houseStatus = frame.blocked ? 'Move blocked' : describeBoard(frame.house, rule.rules)
     renderBoard(element('standard-board'), frame.standard, 'standard', frame.square, false)
-    renderBoard(element('house-board'), frame.house, rule.id, frame.square, frame.blocked)
+    renderBoard(element('house-board'), frame.house, rule.rules, frame.square, frame.blocked)
+    const custom = typeof rule.rules === 'object'
+    element('active-rule').hidden = !custom
+    element('active-rule').textContent = custom ? rule.meaning : ''
     element('standard-status').textContent = standardStatus
     element('house-status').textContent = houseStatus
     timeline.max = String(end)
@@ -41,11 +44,13 @@ export function createReplay() {
     element<HTMLButtonElement>('prev').disabled = move === 0
     element<HTMLButtonElement>('next').disabled = move === end
     play.textContent = timer !== undefined ? 'Pause' : move === end ? 'Replay' : 'Play'
-    element('moment').textContent = move === end ? 'The split at move ' + end : move ? 'Move ' + move : 'Opening position'
-    let description = 'Both boards start empty. X plays first.'
+    timeline.disabled = play.disabled = end === 0
+    element('moment').textContent = !end ? 'No reachable difference' : move === end ? 'The split at move ' + end : move ? 'Move ' + move : 'Opening position'
+    let description = end ? 'Both boards start empty. X plays first.'
+      : 'Every reachable position has the same legal moves and outcome under both rules.'
     if (frame.square !== null) {
       const action = frame.player + ' plays ' + squareNames[frame.square]
-      if (frame.blocked) description = action + ' under standard rules. The house rule blocks that opening.'
+      if (frame.blocked) description = action + ' under standard rules. The house rule blocks that move.'
       else if (move === end) description = action + '. Standard rules: ' + standardStatus + '. House rules: ' + houseStatus + '.'
       else description = action + '. Both boards agree.'
     }
@@ -92,9 +97,9 @@ export function createReplay() {
   render()
   return {
     initialRule: rule,
-    select(selected: HouseRule) {
+    select(selected: RuleChoice) {
       rule = selected
-      frames = findShortestReplay(rule.id)
+      frames = findShortestReplay(rule.rules)
       end = frames.length - 1
       jump(end)
     },
