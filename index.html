@@ -16,10 +16,10 @@
         <h2 id="rules-heading">House rule</h2>
         <div id="presets" class="presets" aria-label="House rules"></div>
         <details id="custom"><summary>Interpret a house rule with AI</summary>
-          <p class="rule-hint">Describe one placement rule or winning condition. Try “O must open in a corner” or “Two in a row wins.”</p>
+          <p class="rule-hint">Describe one rule or join two with “and.” Try “O must open in a corner and two in a row wins.”</p>
           <form id="rule-form">
             <label for="rule-text">Your wording</label>
-            <textarea id="rule-text" rows="3" maxlength="200" placeholder="e.g. Claim all four corners to win." required></textarea>
+            <textarea id="rule-text" rows="3" maxlength="410" placeholder="e.g. O must open in a corner and two in a row wins." required></textarea>
             <button class="secondary" type="submit">Interpret rule</button>
           </form>
           <p id="meaning" role="status"></p>

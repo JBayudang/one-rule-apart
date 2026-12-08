@@ -26,7 +26,14 @@ export const houseRules = [
 
 export type HouseRule = (typeof houseRules)[number]
 export type RuleId = HouseRule['id']
-export type Ruleset = 'standard' | RuleId | CustomRule
+export const presetRules: Record<RuleId, CustomRule> = {
+  'no-diagonals': { kind: 'line', length: 3, directions: 3, payoff: 'win' },
+  'three-loses': { kind: 'line', length: 3, directions: 7, payoff: 'lose' },
+  'no-center-first': { kind: 'placement', actor: 'both', turn: 1, mask: 16, mode: 'avoid' },
+}
+
+export type SingleRuleset = RuleId | CustomRule
+export type Ruleset = 'standard' | SingleRuleset | { kind: 'pair'; parts: readonly CustomRule[] }
 export interface RuleChoice {
   id: string
   meaning: string
@@ -37,11 +44,53 @@ export function customChoice(rule: CustomRule): RuleChoice {
   return { id: ruleKey(rule), meaning: describeRule(rule), rules: rule }
 }
 
-export function choiceFromId(key: string | null): RuleChoice | undefined {
+function singleFromId(key: string): RuleChoice | undefined {
   const preset = ruleFromId(key)
   if (preset) return { ...preset, rules: preset.id }
-  const custom = key && decodeRule(key)
+  const custom = decodeRule(key)
   if (custom) return customChoice(custom)
+}
+
+export function pairChoice(first: RuleChoice, second: RuleChoice): RuleChoice | undefined {
+  const unpack = (choice: RuleChoice) => {
+    if (choice.rules === 'standard') return
+    if (typeof choice.rules === 'string') return presetRules[choice.rules]
+    if (choice.rules.kind !== 'pair') return choice.rules
+  }
+  const a = unpack(first)
+  const b = unpack(second)
+  if (!a || !b) return
+  let parts = [a, b]
+  let meaning = first.meaning + '\n' + second.meaning
+  if (a.kind === 'line' && b.kind === 'line') {
+    if (a.length === b.length && a.directions === b.directions && a.payoff !== b.payoff) return
+    // A direction-only change constrains the companion line condition.
+    const filter = [a, b].find(line => line.length === 3 && line.directions !== 7 && line.payoff === 'win')
+    if (filter) {
+      const other = filter === a ? b : a
+      const directions = filter.directions & other.directions
+      if (!directions) return
+      const merged = { ...other, directions }
+      parts = [merged]
+      meaning = 'Combined line rule: ' + describeRule(merged)
+    }
+  }
+  if (a.kind === 'collect' && b.kind === 'collect' && a.mask === b.mask && a.actor === b.actor
+      && (a.count === b.count || (a.mask & (a.mask - 1)) === 0) && a.payoff !== b.payoff) return
+  if (parts.length === 2 && a.kind !== 'placement' && b.kind !== 'placement' && a.payoff !== b.payoff) {
+    meaning += '\nIf the same move awards wins to opposing players, the game is drawn.'
+  }
+  return { id: ['v2', first.id, second.id].join('~'), meaning, rules: { kind: 'pair', parts } }
+}
+
+export function choiceFromId(key: string | null): RuleChoice | undefined {
+  if (!key || key.length > 160) return
+  if (!key.startsWith('v2~')) return singleFromId(key)
+  const fields = key.split('~')
+  if (fields.length !== 3) return
+  const first = singleFromId(fields[1]!)
+  const second = singleFromId(fields[2]!)
+  if (first && second) return pairChoice(first, second)
 }
 
 export function ruleFromId(id: string | null): HouseRule | undefined {

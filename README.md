@@ -18,11 +18,12 @@ Select a rule to jump to the first difference. Press **Replay** to watch from th
 
 ## Interpret a house rule with AI
 
-Open **Interpret a house rule with AI**, type one change, and select **Interpret rule**. Read the proposed meaning, then select **Use this rule** to search. The shared URL stores that confirmed rule and the move number. Your original sentence stays in the browser.
+Open **Interpret a house rule with AI** and type one rule or join two rules with “and.” Select **Interpret rule**, read the proposed meaning, and confirm it. For a pair, **Use both rules** searches the two rules together against standard play. Shared URLs store the confirmed rules and move number. Your original sentence stays in the browser.
 
 | Try typing | Earliest difference |
 | --- | --- |
 | O must open in a corner. | Move 2. An edge is legal for O under standard rules. |
+| O must open in a corner and two in a row wins. | Move 2. X takes the top-left corner and O tries the top-middle edge. The house game blocks O’s move. |
 | X cannot use the center on their second turn. | Move 3. X can play center after both players have placed once. |
 | Two in a row wins. | Move 3. A pair of adjacent X marks ends the house game. |
 | Claim all four corners to win. | Move 7. X can own the corners while standard play continues. |
@@ -30,7 +31,11 @@ Open **Interpret a house rule with AI**, type one change, and select **Interpret
 
 The interpreter recognizes square restrictions, collections of named squares, and runs of two or three marks in horizontal, vertical, or diagonal directions. A placement rule can apply to X, O, or both players on every turn or on a particular personal turn. A player with no legal move draws. Collection rules can award a win or a loss and take priority over completing a standard line on the same move.
 
-A small supervised text classifier runs locally. It scores example phrases using TF-IDF and cosine similarity after extracting board squares, players, turn numbers, and scoring directions. The highest-scoring intent combines with those details to form a rule. The app asks for a rephrase when the wording is unfamiliar or the scores are too close. Keep each input to one rule on the standard 3×3 board. Mechanics such as extra turns, dice, and moving existing marks are outside the engine’s vocabulary.
+A small supervised text classifier runs locally. It scores example phrases using TF-IDF and cosine similarity after extracting board squares, players, turn numbers, and scoring directions. The highest-scoring intent combines with those details to form a rule. The app asks for a rephrase when the wording is unfamiliar or the scores are too close. Keep each input to one or two rules on the standard 3×3 board. Mechanics such as extra turns, dice, and moving existing marks are outside the engine’s vocabulary.
+
+Both placement restrictions apply to each attempted move. A direction restriction also applies to a companion line-scoring rule. Two scoring conditions can end the same game. If both trigger on one move and award victory to different players, the confirmation explains that this produces a draw. The interpreter asks for a rephrase when the same scoring condition explicitly requires opposite results.
+
+A pair can already differ on the empty board if X has no legal opening. The replay distinguishes that immediate draw from two rules that agree with standard play in every reachable position.
 
 ## Run locally
 

@@ -27,7 +27,7 @@ it.each(cases)('interprets and shares %s', (input, spec) => {
 })
 
 it.each(['Roll a die to swap squares', 'X can jump over O', 'Ban corners unless the center is full',
-  'X cannot take the center and must start in a corner', 'Four in a row wins', 'Nobody can win',
+  'Four in a row wins', 'Nobody can win',
   'Do not win by taking the center', 'Only blue cells count', 'Play two times per turn',
   'X can play the center',
 ])('asks for a rephrase for %s', input => expect(interpretAiRule(input)).toBeUndefined())

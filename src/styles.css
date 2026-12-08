@@ -50,6 +50,7 @@ form { display: grid; gap: 8px; margin-top: 14px; }
 label, #meaning, #share-message { font-size: 14px; line-height: 1.5; }
 textarea, #share-url { width: 100%; resize: vertical; background: var(--paper); padding: 10px; border: 1px solid #8a958c; border-radius: 5px; }
 #meaning:not(:empty), #confirm { margin-top: 10px; }
+#meaning, #active-rule { white-space: pre-line; }
 .replay-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .primary, .secondary, .step { border-radius: 5px; border: 1px solid var(--border); padding: 7px 12px; font-weight: 600; font-size: 14px; }
 .primary { background: var(--green); color: white; border-color: var(--green); }

@@ -45,9 +45,11 @@ export function createReplay() {
     element<HTMLButtonElement>('next').disabled = move === end
     play.textContent = timer !== undefined ? 'Pause' : move === end ? 'Replay' : 'Play'
     timeline.disabled = play.disabled = end === 0
-    element('moment').textContent = !end ? 'No reachable difference' : move === end ? 'The split at move ' + end : move ? 'Move ' + move : 'Opening position'
+    const openingDraw = end === 0 && houseStatus === 'Draw'
+    element('moment').textContent = openingDraw ? 'The split before move 1' : !end ? 'No reachable difference' : move === end ? 'The split at move ' + end : move ? 'Move ' + move : 'Opening position'
     let description = end ? 'Both boards start empty. X plays first.'
       : 'Every reachable position has the same legal moves and outcome under both rules.'
+    if (openingDraw) description = 'X can open under standard rules. The combined rules leave X with no legal opening, so the house game is drawn.'
     if (frame.square !== null) {
       const action = frame.player + ' plays ' + squareNames[frame.square]
       if (frame.blocked) description = action + ' under standard rules. The house rule blocks that move.'

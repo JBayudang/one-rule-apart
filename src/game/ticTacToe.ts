@@ -1,4 +1,4 @@
-import type { Ruleset } from './houseRules'
+import { presetRules, type Ruleset } from './houseRules'
 
 export type Player = 'X' | 'O'
 export type Board = readonly (Player | null)[]
@@ -45,44 +45,66 @@ function collection(board: Board, rule: Extract<CustomRule, {kind: 'collect'}>):
   return owned.length === cells.length && owned.every(i => board[i] === board[owned[0]!]) ? owned : undefined
 }
 
-export function completedLine(board: Board, rules: Ruleset): readonly number[] | undefined {
-  if (typeof rules === 'object' && rules.kind === 'collect') {
-    const claimed = collection(board, rules)
-    if (claimed) return claimed
-  }
-  const lines = typeof rules === 'object' && rules.kind === 'line' ? customLines(rules)
-    : rules === 'no-diagonals' ? straightLines : allLines
+function partsOf(rules: Ruleset): readonly CustomRule[] {
+  if (rules === 'standard') return []
+  if (typeof rules === 'string') return [presetRules[rules]]
+  return rules.kind === 'pair' ? rules.parts : [rules]
+}
+
+interface Result {
+  outcome: Outcome
+  cells?: readonly number[]
+}
+
+function matchingLine(board: Board, lines: readonly (readonly number[])[]) {
   return lines.find(line => board[line[0]!] && line.every(i => board[i] === board[line[0]!]))
 }
 
-function allowedSquare(board: Board, square: number, rules: Ruleset, player: Player): boolean {
-  if (rules === 'no-center-first') return square !== 4 || board.includes(player)
-  if (typeof rules !== 'object' || rules.kind !== 'placement') return true
-  if (rules.actor !== 'both' && rules.actor !== player) return true
-  if (rules.turn && rules.turn !== board.filter(cell => cell === player).length + 1) return true
-  const selected = Boolean(rules.mask & (1 << square))
-  return rules.mode === 'require' ? selected : !selected
+function allowedSquare(board: Board, square: number, parts: readonly CustomRule[], player: Player): boolean {
+  return parts.every(rule => {
+    if (rule.kind !== 'placement' || (rule.actor !== 'both' && rule.actor !== player)) return true
+    if (rule.turn && rule.turn !== board.filter(cell => cell === player).length + 1) return true
+    const selected = Boolean(rule.mask & (1 << square))
+    return rule.mode === 'require' ? selected : !selected
+  })
+}
+
+function evaluate(board: Board, parts: readonly CustomRule[]): Result {
+  let hasLineRule = false
+  let result: Result | undefined
+  for (const rule of parts) {
+    if (rule.kind === 'placement') continue
+    if (rule.kind === 'line') hasLineRule = true
+    const cells = rule.kind === 'line' ? matchingLine(board, customLines(rule)) : collection(board, rule)
+    if (!cells) continue
+    const owner = board[cells[0]!]!
+    const winner = rule.payoff === 'win' ? owner : otherPlayer(owner)
+    if (result && result.outcome !== winner) return { outcome: 'draw', cells: [...new Set([...result.cells!, ...cells])] }
+    result ??= { outcome: winner, cells }
+  }
+  if (result) return result
+  if (!hasLineRule) {
+    const cells = matchingLine(board, allLines)
+    if (cells) return { outcome: board[cells[0]!]!, cells }
+  }
+  const player = nextPlayer(board)
+  const playable = board.some((cell, i) => cell === null && allowedSquare(board, i, parts, player))
+  return { outcome: playable ? 'playing' : 'draw' }
+}
+
+export function completedLine(board: Board, rules: Ruleset): readonly number[] | undefined {
+  return evaluate(board, partsOf(rules)).cells
 }
 
 export function outcome(board: Board, rules: Ruleset): Outcome {
-  const line = completedLine(board, rules)
-  if (line) {
-    const owner = board[line[0]!]!
-    const lose = rules === 'three-loses' || (typeof rules === 'object' && rules.kind !== 'placement'
-      && rules.payoff === 'lose' && (rules.kind === 'line' || Boolean(collection(board, rules))))
-    return lose ? otherPlayer(owner) : owner
-  }
-  if (typeof rules === 'object' && rules.kind === 'placement') {
-    const player = nextPlayer(board)
-    if (!board.some((cell, i) => !cell && allowedSquare(board, i, rules, player))) return 'draw'
-  }
-  return board.includes(null) ? 'playing' : 'draw'
+  return evaluate(board, partsOf(rules)).outcome
 }
 
 // A rejected move leaves the input board untouched.
 export function place(board: Board, square: number, rules: Ruleset): Board | null {
-  if (board[square] !== null || outcome(board, rules) !== 'playing') return null
+  const parts = partsOf(rules)
+  if (board[square] !== null || evaluate(board, parts).outcome !== 'playing') return null
   const player = nextPlayer(board)
-  if (!allowedSquare(board, square, rules, player)) return null
+  if (!allowedSquare(board, square, parts, player)) return null
   return board.map((cell, index) => index === square ? player : cell)
 }

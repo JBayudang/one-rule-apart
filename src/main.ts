@@ -42,7 +42,8 @@ input.oninput = clearInterpretation
 element('rule-form').onsubmit = event => {
   event.preventDefault()
   pending = interpretAiRule(input.value)
-  meaning.textContent = pending ? pending.meaning : 'I couldn’t interpret that rule. Try one change, such as “X cannot use the center” or “Only diagonals count.”'
+  meaning.textContent = pending ? pending.meaning : 'Try one or two complete, compatible rules, such as “O must open in a corner and two in a row wins.”'
+  confirm.textContent = pending && typeof pending.rules === 'object' && pending.rules.kind === 'pair' ? 'Use both rules' : 'Use this rule'
   confirm.hidden = !pending
 }
 confirm.onclick = () => {

@@ -1,4 +1,4 @@
-import { customChoice, type RuleChoice } from '../game/houseRules'
+import { customChoice, pairChoice, type RuleChoice } from '../game/houseRules'
 import { squareNames, type Actor, type CustomRule } from '../game/customRules'
 import { interpretRule } from './interpretRule'
 import { inferIntent, knownWords } from './intentModel'
@@ -35,7 +35,7 @@ function simpleSentence(text: string): boolean {
 
 // Entities are parsed separately from intent. Unsupported conditions and low-margin
 // interpretations abstain. Confirmation always displays the engine's own description.
-export function interpretAiRule(input: string): RuleChoice | undefined {
+function interpretSingle(input: string): RuleChoice | undefined {
   if (!input.trim() || input.length > 200) return
   const preset = interpretRule(input)
   if (preset) return { ...preset, rules: preset.id }
@@ -114,4 +114,30 @@ export function interpretAiRule(input: string): RuleChoice | undefined {
     }
   }
   return customChoice(rule)
+}
+
+export function interpretAiRule(input: string): RuleChoice | undefined {
+  if (input.length > 410) return
+  const sentence = input.trim()
+  // Interpret each complete clause. An "and" inside a target such as
+  // "top left and bottom right" is a separator only if both sides are rules.
+  let pair: RuleChoice | undefined
+  for (const separator of sentence.matchAll(/\b(?:and|plus)\b|;|\n+/gi)) {
+    const left = sentence.slice(0, separator.index).trim().replace(/,$/, '')
+    let right = sentence.slice(separator.index! + separator[0].length).trim()
+    if (!left || !right) return
+    const first = interpretSingle(left)
+    if (!first) continue
+    if (/^(?:must|cannot|may|can['’]t)\b/i.test(right)) {
+      const subject = /^([xo])\s/i.exec(left)?.[1]
+      if (!subject) continue
+      right = subject + ' ' + right
+    }
+    const second = interpretSingle(right)
+    if (!second) continue
+    const candidate = pairChoice(first, second)
+    if (!candidate || (pair && pair.id !== candidate.id)) return
+    pair = candidate
+  }
+  return pair ?? interpretSingle(sentence)
 }
