@@ -57,15 +57,6 @@ Before a disagreement, both boards contain the same marks. Those marks determine
 
 Game logic and the versioned share format live in `src/game/`, the interpreter and its labeled examples in `src/language/`, and replay controls in `src/ui/`. The tests cover shortest lengths, individual moves, rules with no reachable difference, language interpretation, and shared-rule validation.
 
-## Publish on GitHub Pages
-
-1. Create an empty GitHub repository and push this project to its `main` branch, including the hidden `.github` directory.
-2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
-3. In **Actions → Deploy demo**, choose **Run workflow** on `main` if the initial push happened before Pages was enabled. Later pushes to `main` run it automatically.
-4. Open the deployment URL shown in the workflow summary. You can add that address to the repository’s **About → Website** field.
-
-Pull requests run the test suite and production build. Deployment runs both checks again before publishing the static files. [Vite’s GitHub Pages deployment guide](https://vite.dev/guide/static-deploy#github-pages)
-
 ## License
 
 [MIT](LICENSE)
