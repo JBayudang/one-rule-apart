@@ -100,7 +100,6 @@ export function outcome(board: Board, rules: Ruleset): Outcome {
   return evaluate(board, partsOf(rules)).outcome
 }
 
-// A rejected move leaves the input board untouched.
 export function place(board: Board, square: number, rules: Ruleset): Board | null {
   const parts = partsOf(rules)
   if (board[square] !== null || evaluate(board, parts).outcome !== 'playing') return null

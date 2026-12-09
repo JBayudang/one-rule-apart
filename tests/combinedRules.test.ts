@@ -33,7 +33,6 @@ it('confirms the two clauses and restores both from the shared ID', () => {
 
 it('finds a shortest blocked second move, and applies the other clause after a legal opening', () => {
   const { rules } = pair(example)
-  // All nine possible first moves agree; one second move is enough to distinguish the rules.
   for (let i = 0; i < 9; i++) {
     const standard = play([i], 'standard')
     const house = play([i], rules)

@@ -4,8 +4,7 @@ import { houseRules, type RuleId } from '../src/game/houseRules'
 import { emptyBoard, nextPlayer, outcome, place } from '../src/game/ticTacToe'
 
 it.each(houseRules)('returns a minimal, reproducible witness for $title', rule => {
-  // An opening restriction can differ on ply one. Three marks by one player
-  // require at least five alternating plies, so neither scoring rule can differ earlier.
+  // Alternating turns make move five the earliest possible three-in-a-row.
   const minimum: Record<RuleId, number> = { 'no-diagonals': 5, 'three-loses': 5, 'no-center-first': 1 }
   const frames = findShortestReplay(rule.id)
   expect(frames).toHaveLength(minimum[rule.id] + 1)

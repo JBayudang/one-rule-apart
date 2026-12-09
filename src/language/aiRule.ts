@@ -33,20 +33,17 @@ function simpleSentence(text: string): boolean {
   return text.split(' ').every(word => knownWords.has(word) || filler.has(word))
 }
 
-// Entities are parsed separately from intent. Unsupported conditions and low-margin
-// interpretations abstain. Confirmation always displays the engine's own description.
 function interpretSingle(input: string): RuleChoice | undefined {
   if (!input.trim() || input.length > 200) return
   const preset = interpretRule(input)
   if (preset) return { ...preset, rules: preset.id }
   let text = normalize(input)
   if (/\b(unless|except|instead|before|after|then|twice|sometimes|random|exactly)\b|[;:+/]/.test(text)) return
-  const players = [...text.matchAll(/\b[ox]\b/g)].map(match => match[0])
+  const players = text.match(/\b[ox]\b/g) ?? []
   if (players.length > 1 || /\b(?:if|when)\b/.test(text) && !/\b(?:wins?|loses?) (?:if|when) (?:they )?(?:own|capture|claim|occupy|control)\b/.test(text)) return
   let actor = (players[0]?.toUpperCase() ?? 'both') as Actor
   text = text.replace(/\b[ox]\b/g, 'actor')
-  // "Only X may use the center" restricts O, while "X may only use the
-  // center" restricts X. Normalize the former before classifying its intent.
+  // Exclusive permission for one player becomes a restriction on the other.
   if (/^only actor (?:may|can) (?:use|play|take|occupy|choose)\b/.test(text)) {
     actor = actor === 'X' ? 'O' : 'X'
     text = text.replace(/^only actor (?:may|can)/, 'actor cannot')
@@ -57,8 +54,7 @@ function interpretSingle(input: string): RuleChoice | undefined {
   const losing = /\b(loses?|losing|defeat)\b/.test(text)
   if ((winning || losing) && (negated || (winning && losing))) return
 
-  // A line of two or three uses adjacent cells. Named board rows and columns
-  // are square sets, while plural directions describe scoring geometry.
+  // Named rows are square sets. Plural directions constrain scoring lines.
   let directions = 0
   let length: 2 | 3 = 3
   let isLine = false
@@ -101,7 +97,6 @@ function interpretSingle(input: string): RuleChoice | undefined {
     rule = { kind: 'placement', mode: intent, actor, turn, mask }
   } else {
     if (turn || negated) return
-    // Require an outcome cue, and reject mismatches such as "loses" read as "wins".
     const opponentWins = /opponent (?:the )?win/.test(template)
     const expected = losing || opponentWins ? 'lose' : winning || /\bcounts?\b/.test(template) ? 'win' : undefined
     if (intent !== expected) return
@@ -119,8 +114,7 @@ function interpretSingle(input: string): RuleChoice | undefined {
 export function interpretAiRule(input: string): RuleChoice | undefined {
   if (input.length > 410) return
   const sentence = input.trim()
-  // Interpret each complete clause. An "and" inside a target such as
-  // "top left and bottom right" is a separator only if both sides are rules.
+  // A conjunction can join square names or separate two complete rules.
   let pair: RuleChoice | undefined
   for (const separator of sentence.matchAll(/\b(?:and|plus)\b|;|\n+/gi)) {
     const left = sentence.slice(0, separator.index).trim().replace(/,$/, '')

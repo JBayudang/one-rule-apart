@@ -48,7 +48,6 @@ element('rule-form').onsubmit = event => {
 }
 confirm.onclick = () => {
   if (!pending) return
-  const rule = pending
-  select(rule)
+  select(pending)
   element('moment').focus()
 }

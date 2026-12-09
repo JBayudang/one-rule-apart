@@ -7,7 +7,6 @@ function normalize(text: string): string {
     .replace(/[^a-z0-9\s]/g, ' ').trim().replace(/\s+/g, ' ')
 }
 
-// Whole-phrase matching keeps unknown clauses from silently changing the meaning.
 export function interpretRule(text: string): HouseRule | undefined {
   const input = normalize(text)
   return houseRules.find(rule =>

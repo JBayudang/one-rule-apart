@@ -3,17 +3,13 @@ import type { Frame } from './findShortestReplay'
 import type { Ruleset } from './houseRules'
 import { emptyBoard, outcome, place, type Outcome } from './ticTacToe'
 
-interface Observation {
+export interface ClauseEvidence {
+  rule: CustomRule
   move: number
   result: Outcome | 'blocked'
 }
 
-export interface ClauseEvidence extends Observation {
-  rule: CustomRule
-}
-
-// Follow the displayed moves. Searching for a different shortest game under
-// each clause would explain a different sequence. Stop if a clause ends it early.
+// Use the displayed moves so each clause is tested against the same game.
 function replayClause(rule: CustomRule, frames: readonly Frame[]): ClauseEvidence {
   let board = emptyBoard()
   for (let move = 0; move < frames.length; move++) {

@@ -1,5 +1,3 @@
-// A supervised nearest-neighbor text classifier. Training phrases use slots so a
-// learned intent can apply to a new player, target square, or turn number.
 export type Intent = 'require' | 'avoid' | 'win' | 'lose'
 
 const samples: Record<Intent, string[]> = {

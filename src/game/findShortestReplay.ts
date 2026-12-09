@@ -12,7 +12,6 @@ export interface Frame {
 export function findShortestReplay(rule: Ruleset): Frame[] {
   const initial = emptyBoard()
   const start: Frame = { standard: initial, house: initial, square: null, player: null, blocked: false }
-  // Intersecting placement rules can leave X with no legal opening.
   if (outcome(initial, rule) !== outcome(initial, 'standard')) return [start]
   const queue: Frame[][] = [[start]]
   const seen = new Set<string>()
@@ -36,6 +35,5 @@ export function findShortestReplay(rule: Ruleset): Frame[] {
       }
     }
   }
-  // Both empty boards were playable and no reachable move separated them.
   return [start]
 }
