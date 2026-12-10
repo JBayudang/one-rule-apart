@@ -39,6 +39,8 @@ At the first difference, the replay shows what each confirmed rule would do on i
 
 A pair can already differ on the empty board if X has no legal opening. The replay distinguishes that immediate draw from two rules that agree with standard play in every reachable position.
 
+Select **Require both rules for the split** to find the shortest game where neither rule alone produces the pair’s result on the same move. For “Taking the center loses the game and two in a row wins,” ordinary search stops at move 1 because X can take the center and lose. The joint search reaches move 3, where taking the center also completes a pair. The solo rules award opposite winners, so together they produce a draw. [Try this search](https://jbayudang.github.io/one-rule-apart/?rule=v2~v1.collect.both.16.one.lose~v1.line.2.7.win&mode=joint)
+
 ## Run locally
 
 Use Node.js 24 and npm.
@@ -60,7 +62,7 @@ npm run preview
 
 The search starts with an empty board and tries every legal standard move, working through all one-move games before two-move games and so on. After every attempted move, it compares legality and outcomes under both rulesets. A blocked move, a different winner, or a game that ends on just one board completes the replay.
 
-Before a disagreement, both boards contain the same marks. Those marks determine whose turn it is and whether that player has moved before. The search can therefore skip positions it has already seen. Squares are tried from top left to bottom right to choose a repeatable example when several shortest games exist.
+Before a disagreement, both boards contain the same marks. The joint search also tracks which solo games can still follow those moves. It can skip a repeated position when the board and those solo statuses match. Squares are tried from top left to bottom right to choose a repeatable example when several shortest games exist.
 
 Game logic and the versioned share format live in `src/game/`, the interpreter and its labeled examples in `src/language/`, and replay controls in `src/ui/`. The tests cover shortest lengths, individual moves, rules with no reachable difference, language interpretation, and shared-rule validation.
 

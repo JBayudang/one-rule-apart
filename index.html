@@ -29,9 +29,10 @@
       <section class="replay" aria-labelledby="replay-title">
         <div class="replay-heading"><h2 id="replay-title">Shortest replay</h2><button id="share" class="secondary">Copy link</button></div>
         <p id="active-rule" class="active-rule" hidden></p>
+        <label id="joint-option" hidden><input id="joint-search" type="checkbox"> Require both rules for the split</label>
         <div id="share-message" role="status"></div>
         <input id="share-url" aria-label="Replay link to copy" readonly hidden>
-        <div class="boards">
+        <div class="boards" id="boards">
           <section class="board-card standard" aria-labelledby="standard-title">
             <h3 id="standard-title">Standard rules</h3><div id="standard-board" class="board" role="img"></div>
             <p id="standard-status" class="board-status"></p>
@@ -41,7 +42,7 @@
             <p id="house-status" class="board-status"></p>
           </section>
         </div>
-        <div class="transport">
+        <div class="transport" id="transport">
           <button id="play" class="primary">Replay</button>
           <button id="prev" class="step" aria-label="Previous move">←</button>
           <input type="range" id="timeline" min="0" value="0" step="1" aria-label="Replay move">

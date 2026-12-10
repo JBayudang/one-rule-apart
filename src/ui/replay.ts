@@ -46,8 +46,16 @@ function renderEvidence(explanation: ReturnType<typeof explainSplit>) {
 export function createReplay() {
   const query = new URLSearchParams(location.search)
   let rule = choiceFromId(query.get('rule')) ?? choiceFromId('no-diagonals')!
-  let frames = findShortestReplay(rule.rules)
-  let end = frames.length - 1
+  const joint = element<HTMLInputElement>('joint-search')
+  joint.checked = query.get('mode') === 'joint'
+  function search() {
+    const paired = typeof rule.rules === 'object' && rule.rules.kind === 'pair'
+    element('joint-option').hidden = !paired
+    if (!paired) joint.checked = false
+    return findShortestReplay(rule.rules, joint.checked ? 'joint' : 'any')
+  }
+  let frames = search()
+  let end = Math.max(0, frames.length - 1)
   const requested = query.get('move')
   let move = requested && /^\d+$/.test(requested) ? Math.min(Number(requested), end) : end
   let timer: number | undefined
@@ -61,14 +69,22 @@ export function createReplay() {
   }
 
   function render() {
-    const frame = frames[move]!
+    const frame = frames[move]
+    manualLink.hidden = true
+    element('share-message').textContent = ''
+    element('active-rule').hidden = typeof rule.rules !== 'object'
+    element('active-rule').textContent = rule.meaning
+    element('boards').hidden = element('transport').hidden = !frame
+    if (!frame) {
+      element('moment').textContent = 'No replay needs both rules'
+      element('description').textContent = 'The search found no split that requires both rules together. Clear the checkbox to see the ordinary search result.'
+      renderEvidence(undefined)
+      return
+    }
     const standardStatus = describeBoard(frame.standard, 'standard')
     const houseStatus = frame.blocked ? 'Move blocked' : describeBoard(frame.house, rule.rules)
     renderBoard(element('standard-board'), frame.standard, 'standard', frame.square, false)
     renderBoard(element('house-board'), frame.house, rule.rules, frame.square, frame.blocked)
-    const custom = typeof rule.rules === 'object'
-    element('active-rule').hidden = !custom
-    element('active-rule').textContent = custom ? rule.meaning : ''
     element('standard-status').textContent = standardStatus
     element('house-status').textContent = houseStatus
     timeline.max = String(end)
@@ -92,8 +108,6 @@ export function createReplay() {
     }
     element('description').textContent = description
     renderEvidence(move === end ? explainSplit(rule.rules, frames) : undefined)
-    manualLink.hidden = true
-    element('share-message').textContent = ''
   }
 
   function jump(value: number) {
@@ -102,6 +116,13 @@ export function createReplay() {
     render()
   }
 
+  function restart() {
+    frames = search()
+    end = Math.max(0, frames.length - 1)
+    jump(end)
+  }
+
+  joint.onchange = restart
   timeline.addEventListener('input', () => jump(Number(timeline.value)))
   element('prev').onclick = () => jump(Math.max(0, move - 1))
   element('next').onclick = () => jump(Math.min(end, move + 1))
@@ -120,6 +141,7 @@ export function createReplay() {
     render()
     const url = new URL(location.href)
     url.search = new URLSearchParams({ rule: rule.id, move: String(move) }).toString()
+    if (joint.checked) url.searchParams.set('mode', 'joint')
     url.hash = ''
     try {
       await navigator.clipboard.writeText(url.href)
@@ -136,9 +158,7 @@ export function createReplay() {
     initialRule: rule,
     select(selected: RuleChoice) {
       rule = selected
-      frames = findShortestReplay(rule.rules)
-      end = frames.length - 1
-      jump(end)
+      restart()
     },
   }
 }

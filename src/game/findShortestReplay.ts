@@ -9,16 +9,23 @@ export interface Frame {
   blocked: boolean
 }
 
-export function findShortestReplay(rule: Ruleset): Frame[] {
+export type ReplayMode = 'any' | 'joint'
+
+export function findShortestReplay(rule: Ruleset, mode: ReplayMode = 'any'): Frame[] {
+  const clauses = mode === 'joint' && typeof rule === 'object' && rule.kind === 'pair' ? rule.clauses : undefined
+  if (mode === 'joint' && !clauses) return []
   const initial = emptyBoard()
   const start: Frame = { standard: initial, house: initial, square: null, player: null, blocked: false }
-  if (outcome(initial, rule) !== outcome(initial, 'standard')) return [start]
-  const queue: Frame[][] = [[start]]
+  const opening = outcome(initial, rule)
+  if (opening !== 'playing') {
+    return clauses?.some(clause => outcome(initial, clause) === opening) ? [] : [start]
+  }
+  const queue = [{ history: [start], active: clauses?.map(clause => outcome(initial, clause) === 'playing') }]
   const seen = new Set<string>()
 
   // Until the first difference, both boards contain exactly the same marks.
   for (let head = 0; head < queue.length; head++) {
-    const history = queue[head]!
+    const { history, active } = queue[head]!
     const board = history[history.length - 1]!.standard
     for (let square = 0; square < 9; square++) {
       const standard = place(board, square, 'standard')
@@ -26,14 +33,26 @@ export function findShortestReplay(rule: Ruleset): Frame[] {
       const house = place(board, square, rule)
       const frame: Frame = { standard, house: house ?? board, square, player: nextPlayer(board), blocked: house === null }
       const result = outcome(standard, 'standard')
-      if (!house || result !== outcome(house, rule)) return [...history, frame]
+      const combined = house ? outcome(house, rule) : 'blocked'
+      const solo = clauses?.map((clause, i) => {
+        if (!active?.[i]) return
+        const next = place(board, square, clause)
+        return next ? outcome(next, clause) : 'blocked'
+      })
+      if (result !== combined) {
+        if (!solo?.includes(combined)) return [...history, frame]
+        continue
+      }
+      if (result !== 'playing') continue
 
-      const key = standard.map(cell => cell ?? '.').join('')
-      if (result === 'playing' && !seen.has(key)) {
+      // Move order can end a solo game before another path reaches the same board.
+      const nextActive = solo?.map(status => status === 'playing')
+      const key = standard.map(cell => cell ?? '.').join('') + (nextActive?.join(',') ?? '')
+      if (!seen.has(key)) {
         seen.add(key)
-        queue.push([...history, frame])
+        queue.push({ history: [...history, frame], active: nextActive })
       }
     }
   }
-  return [start]
+  return mode === 'joint' ? [] : [start]
 }
